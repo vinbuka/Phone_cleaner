@@ -1,0 +1,423 @@
+name: Build APK
+
+# Единственный файл проекта: при запуске сам создаёт все исходники и собирает APK.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Create project files
+        run: |
+          set -e
+          mkdir -p CleanM12 && cd CleanM12
+          mkdir -p "$(dirname "settings.gradle.kts")"
+          cat > "settings.gradle.kts" <<'__CLEANM12_EOF__'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "CleanM12"
+          include(":app")
+          __CLEANM12_EOF__
+
+          mkdir -p "$(dirname "build.gradle.kts")"
+          cat > "build.gradle.kts" <<'__CLEANM12_EOF__'
+          plugins {
+              id("com.android.application") version "8.6.1" apply false
+              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+          }
+          __CLEANM12_EOF__
+
+          mkdir -p "$(dirname "gradle.properties")"
+          cat > "gradle.properties" <<'__CLEANM12_EOF__'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          kotlin.code.style=official
+          org.gradle.parallel=true
+          org.gradle.caching=true
+          __CLEANM12_EOF__
+
+          mkdir -p "$(dirname "app/build.gradle.kts")"
+          cat > "app/build.gradle.kts" <<'__CLEANM12_EOF__'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.cleanm12"
+              compileSdk = 35
+
+              defaultConfig {
+                  applicationId = "com.cleanm12"
+                  minSdk = 26
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+
+              // Подпись release-сборки: берётся из переменных окружения (их задаёт GitHub Actions).
+              // Если переменных нет, release собирается без подписи, а debug подписывается debug-ключом.
+              val keystorePath = System.getenv("KEYSTORE_PATH")
+              if (keystorePath != null) {
+                  signingConfigs {
+                      create("release") {
+                          storeFile = file(keystorePath)
+                          storePassword = System.getenv("KEYSTORE_PASSWORD")
+                          keyAlias = System.getenv("KEY_ALIAS")
+                          keyPassword = System.getenv("KEY_PASSWORD")
+                      }
+                  }
+              }
+
+              buildTypes {
+                  release {
+                      isMinifyEnabled = false
+                      if (keystorePath != null) {
+                          signingConfig = signingConfigs.getByName("release")
+                      }
+                  }
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          __CLEANM12_EOF__
+
+          mkdir -p "$(dirname "app/src/main/AndroidManifest.xml")"
+          cat > "app/src/main/AndroidManifest.xml" <<'__CLEANM12_EOF__'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:allowBackup="false"
+                  android:label="Clean M12"
+                  android:theme="@style/AppTheme"
+                  android:usesCleartextTraffic="false">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          __CLEANM12_EOF__
+
+          mkdir -p "$(dirname "app/src/main/res/values/strings.xml")"
+          cat > "app/src/main/res/values/strings.xml" <<'__CLEANM12_EOF__'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources><string name="app_name">Clean M12</string></resources>
+          __CLEANM12_EOF__
+
+          mkdir -p "$(dirname "app/src/main/res/values/styles.xml")"
+          cat > "app/src/main/res/values/styles.xml" <<'__CLEANM12_EOF__'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+                  <item name="android:fontFamily">sans</item>
+                  <item name="android:colorAccent">#65D6A5</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:statusBarColor">#101713</item>
+                  <item name="android:navigationBarColor">#101713</item>
+                  <item name="android:windowBackground">#101713</item>
+              </style>
+          </resources>
+          __CLEANM12_EOF__
+
+          mkdir -p "$(dirname "app/src/main/res/drawable/panel.xml")"
+          cat > "app/src/main/res/drawable/panel.xml" <<'__CLEANM12_EOF__'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#1B2721"/>
+              <corners android:radius="20dp"/>
+              <stroke android:width="1dp" android:color="#2D4036"/>
+          </shape>
+          __CLEANM12_EOF__
+
+          mkdir -p "$(dirname "app/src/main/res/drawable/button_primary.xml")"
+          cat > "app/src/main/res/drawable/button_primary.xml" <<'__CLEANM12_EOF__'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#65D6A5"/>
+              <corners android:radius="16dp"/>
+          </shape>
+          __CLEANM12_EOF__
+
+          mkdir -p "$(dirname "app/src/main/res/drawable/button_secondary.xml")"
+          cat > "app/src/main/res/drawable/button_secondary.xml" <<'__CLEANM12_EOF__'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#26352D"/>
+              <corners android:radius="16dp"/>
+              <stroke android:width="1dp" android:color="#3A5145"/>
+          </shape>
+          __CLEANM12_EOF__
+
+          mkdir -p "$(dirname "app/src/main/java/com/cleanm12/MainActivity.kt")"
+          cat > "app/src/main/java/com/cleanm12/MainActivity.kt" <<'__CLEANM12_EOF__'
+          package com.cleanm12
+
+          import android.app.Activity
+          import android.content.Intent
+          import android.net.Uri
+          import android.os.Bundle
+          import android.os.Environment
+          import android.os.StatFs
+          import android.provider.DocumentsContract
+          import android.view.Gravity
+          import android.view.View
+          import android.widget.Button
+          import android.widget.LinearLayout
+          import android.widget.ProgressBar
+          import android.widget.ScrollView
+          import android.widget.TextView
+          import android.widget.Toast
+          import android.graphics.Color
+          import android.graphics.Typeface
+          import android.graphics.drawable.GradientDrawable
+          import android.app.AlertDialog
+          import java.util.Locale
+          import kotlin.concurrent.thread
+
+          class MainActivity : Activity() {
+              private lateinit var root: LinearLayout
+              private lateinit var storageText: TextView
+              private lateinit var cacheText: TextView
+              private lateinit var resultText: TextView
+              private lateinit var scanButton: Button
+              private lateinit var cleanButton: Button
+              private var selectedTree: Uri? = null
+              private var candidateUris = mutableListOf<Uri>()
+              private var candidateBytes = 0L
+
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  buildUi()
+                  refreshStorage()
+                  refreshCache()
+              }
+
+              companion object { private const val REQUEST_FOLDER = 4102 }
+
+              private fun buildUi() {
+                  val scroll = ScrollView(this).apply { setBackgroundColor(Color.rgb(16, 23, 19)) }
+                  root = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setPadding(dp(20), dp(22), dp(20), dp(28))
+                  }
+                  scroll.addView(root)
+                  setContentView(scroll)
+
+                  text("CLEAN M12", 25, "#F0F7F2", true)
+                  text("Лёгкая очистка без рекламы и фоновых служб", 13, "#9DB3A5")
+                  spacer(22)
+
+                  val storageCard = card()
+                  storageCard.addView(label("ПАМЯТЬ УСТРОЙСТВА", 11, "#9DB3A5"))
+                  storageText = label("Получаем данные…", 19, "#F0F7F2", true)
+                  storageCard.addView(storageText)
+                  spacerIn(storageCard, 6)
+                  val note = label("Системные и чужие данные приложение не удаляет.", 12, "#9DB3A5")
+                  storageCard.addView(note)
+                  root.addView(storageCard)
+                  spacer(14)
+
+                  val cacheCard = card()
+                  cacheCard.addView(label("КЕШ CLEAN M12", 11, "#9DB3A5"))
+                  cacheText = label("Проверяем…", 18, "#F0F7F2", true)
+                  cacheCard.addView(cacheText)
+                  root.addView(cacheCard)
+                  spacer(18)
+
+                  scanButton = button("ПРОВЕРИТЬ ВЫБРАННУЮ ПАПКУ", true) {
+                      val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                      startActivityForResult(intent, REQUEST_FOLDER)
+                  }
+                  root.addView(scanButton, matchWrap())
+                  spacer(10)
+
+                  cleanButton = button("ОЧИСТИТЬ КЕШ ПРИЛОЖЕНИЯ", false) {
+                      clearOwnCache()
+                  }
+                  root.addView(cleanButton, matchWrap())
+                  spacer(18)
+
+                  resultText = label(
+                      "Как пользоваться:\n1. Выбери папку, например Download.\n2. Clean M12 найдёт файлы-кандидаты на удаление.\n3. Проверь список и подтверди удаление.\n\nПриложение не удаляет файлы автоматически.",
+                      14, "#C5D4CA"
+                  )
+                  root.addView(resultText)
+                  spacer(14)
+                  text("Важно: Android не разрешает обычным приложениям очищать кеш других приложений. Для этого используй настройки Android → Приложения → нужное приложение → Память → Очистить кеш.", 12, "#84998C")
+              }
+
+              @Deprecated("Deprecated in Android, retained for compatibility with platform folder picker")
+              override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+                  super.onActivityResult(requestCode, resultCode, data)
+                  if (requestCode == REQUEST_FOLDER && resultCode == RESULT_OK) {
+                      val uri = data?.data ?: return
+                      try {
+                          contentResolver.takePersistableUriPermission(uri,
+                              Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                      } catch (_: Exception) { }
+                      selectedTree = uri
+                      scanSelectedFolder()
+                  }
+              }
+
+              private fun scanSelectedFolder() {
+                  val tree = selectedTree ?: return
+                  resultText.text = "Сканирование папки…"
+                  scanButton.isEnabled = false
+                  thread {
+                      val found = mutableListOf<Uri>()
+                      var bytes = 0L
+                      try {
+                          val children = DocumentsContract.buildChildDocumentsUriUsingTree(
+                              tree, DocumentsContract.getTreeDocumentId(tree)
+                          )
+                          contentResolver.query(
+                              children,
+                              arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                                  DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                                  DocumentsContract.Document.COLUMN_SIZE,
+                                  DocumentsContract.Document.COLUMN_MIME_TYPE),
+                              null, null, null
+                          )?.use { cursor ->
+                              val idCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                              val nameCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                              val sizeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
+                              val mimeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
+                              while (cursor.moveToNext()) {
+                                  val name = cursor.getString(nameCol) ?: ""
+                                  val mime = cursor.getString(mimeCol) ?: ""
+                                  val size = if (sizeCol >= 0 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol) else 0L
+                                  val oldTemp = name.endsWith(".tmp", true) ||
+                                      name.endsWith(".temp", true) ||
+                                      name.endsWith(".log", true) ||
+                                      name.startsWith(".~") ||
+                                      name.equals("thumbs.db", true)
+                                  if (oldTemp && mime != DocumentsContract.Document.MIME_TYPE_DIR) {
+                                      val docId = cursor.getString(idCol)
+                                      found.add(DocumentsContract.buildDocumentUriUsingTree(tree, docId))
+                                      bytes += size.coerceAtLeast(0L)
+                                  }
+                              }
+                          }
+                      } catch (_: Exception) { }
+                      runOnUiThread {
+                          scanButton.isEnabled = true
+                          candidateUris = found
+                          candidateBytes = bytes
+                          resultText.text = if (found.isEmpty()) {
+                              "Подходящих временных файлов в корне выбранной папки не найдено.\n\nПроверяется только выбранная папка, без вложенных каталогов."
+                          } else {
+                              "Найдено файлов: ${found.size}\nОбщий размер: ${formatBytes(bytes)}\n\nЭто только кандидаты (.tmp, .temp, .log, .~, Thumbs.db). Перед удалением проверь, что они тебе не нужны."
+                          }
+                          if (found.isNotEmpty()) {
+                              AlertDialog.Builder(this)
+                                  .setTitle("Найдено: ${found.size} файлов")
+                                  .setMessage("Размер: ${formatBytes(bytes)}\n\nУдалить эти временные файлы? Удаление необратимо.")
+                                  .setNegativeButton("Отмена", null)
+                                  .setPositiveButton("Удалить") { _, _ -> deleteCandidates() }
+                                  .show()
+                          }
+                      }
+                  }
+              }
+
+              private fun deleteCandidates() {
+                  var deleted = 0
+                  var failed = 0
+                  candidateUris.forEach { uri ->
+                      try {
+                          if (DocumentsContract.deleteDocument(contentResolver, uri)) deleted++ else failed++
+                      } catch (_: Exception) { failed++ }
+                  }
+                  candidateUris.clear()
+                  resultText.text = "Готово. Удалено файлов: $deleted. Не удалось удалить: $failed."
+                  Toast.makeText(this, "Удалено: $deleted", Toast.LENGTH_SHORT).show()
+              }
+
+              private fun clearOwnCache() {
+                  val before = cacheSize(cacheDir)
+                  try {
+                      cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+                  } catch (_: Exception) { }
+                  refreshCache()
+                  Toast.makeText(this, "Кеш Clean M12 очищен: ${formatBytes(before)}", Toast.LENGTH_LONG).show()
+              }
+
+              private fun refreshStorage() {
+                  try {
+                      val stat = StatFs(Environment.getDataDirectory().path)
+                      val total = stat.totalBytes
+                      val free = stat.availableBytes
+                      val used = total - free
+                      storageText.text = "${formatBytes(free)} свободно из ${formatBytes(total)}\nЗанято: ${formatBytes(used)}"
+                  } catch (_: Exception) {
+                      storageText.text = "Не удалось получить данные о памяти"
+                  }
+              }
+
+              private fun refreshCache() {
+                  cacheText.text = "${formatBytes(cacheSize(cacheDir))} можно освободить"
+              }
+
+              private fun cacheSize(file: java.io.File): Long =
+                  if (!file.exists()) 0L else if (file.isFile) file.length()
+                  else file.listFiles()?.sumOf { cacheSize(it) } ?: 0L
+
+              private fun formatBytes(bytes: Long): String {
+                  if (bytes < 1024) return "$bytes Б"
+                  val kb = bytes / 1024.0
+                  if (kb < 1024) return String.format(Locale.getDefault(), "%.1f КБ", kb)
+                  val mb = kb / 1024
+                  if (mb < 1024) return String.format(Locale.getDefault(), "%.1f МБ", mb)
+                  return String.format(Locale.getDefault(), "%.2f ГБ", mb / 1024)
+              }
+
+              private fun text(value: String, size: Int, color: String, bold: Boolean = false) {
+                  root.addView(label(value, size, color, bold))
+              }
+
+              private fun label(value: String, size: Int, color: String, bold: Boolean = false) =
+                  TextView(this).apply {
+                      text = value
+                      textSize = size.toFloat()
+                      setTextColor(Color.parseColor(color))
+                      if (bold) typeface = Typeface.DEFAULT_BOLD
+                      setPadding(0, dp(4), 0, dp(4))
+                  }
+
+              private fun card() = LinearLayout(this).apply {
+                  orientation = LinearLayout.VERTICAL
+                  setPadding(dp(17), dp(14), dp(17), dp(14))
+                  background = getDrawable(R.drawable.panel)
+              }
+
+              private fun spacer(height: Int) { root.addView(View(this), LinearLayout.LayoutParams(1, dp(height))) }
+              private fun spacerIn(parent: LinearLayout, height: Int) { parent.addView(View(this), LinearLayout.LayoutParams(1, dp(height))) }
+              private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+              private fun matchWrap() = LinearLayout.LayoutParams(-1, dp(54))
+
+              private fun button(title: String, primary: Boolean, action: () -> Unit) =
+                  Button(this).apply {
+                      text = title
