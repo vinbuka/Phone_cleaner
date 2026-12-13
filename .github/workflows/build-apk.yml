@@ -1,6 +1,5 @@
 name: Build APK
 
-# Единственный файл проекта: при запуске сам создаёт все исходники и собирает APK.
 on:
   push:
   workflow_dispatch:
@@ -12,412 +11,126 @@ jobs:
     steps:
       - name: Create project files
         run: |
-          set -e
-          mkdir -p CleanM12 && cd CleanM12
-          mkdir -p "$(dirname "settings.gradle.kts")"
-          cat > "settings.gradle.kts" <<'__CLEANM12_EOF__'
-          pluginManagement {
-              repositories { google(); mavenCentral(); gradlePluginPortal() }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories { google(); mavenCentral() }
-          }
-          rootProject.name = "CleanM12"
-          include(":app")
-          __CLEANM12_EOF__
+          mkdir CleanM12 && cd CleanM12
+          base64 -d <<'B64' | tar xz
+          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
+          WZu1WZu1WZu1WZu1WftTtv8DFIw1QgB4AAA=
+          B64
 
-          mkdir -p "$(dirname "build.gradle.kts")"
-          cat > "build.gradle.kts" <<'__CLEANM12_EOF__'
-          plugins {
-              id("com.android.application") version "8.6.1" apply false
-              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
-          }
-          __CLEANM12_EOF__
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
-          mkdir -p "$(dirname "gradle.properties")"
-          cat > "gradle.properties" <<'__CLEANM12_EOF__'
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-          android.useAndroidX=true
-          android.nonTransitiveRClass=true
-          kotlin.code.style=official
-          org.gradle.parallel=true
-          org.gradle.caching=true
-          __CLEANM12_EOF__
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
 
-          mkdir -p "$(dirname "app/build.gradle.kts")"
-          cat > "app/build.gradle.kts" <<'__CLEANM12_EOF__'
-          plugins {
-              id("com.android.application")
-              id("org.jetbrains.kotlin.android")
-          }
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-          android {
-              namespace = "com.cleanm12"
-              compileSdk = 35
+      - name: Build debug APK
+        working-directory: CleanM12
+        run: gradle assembleDebug --stacktrace
 
-              defaultConfig {
-                  applicationId = "com.cleanm12"
-                  minSdk = 26
-                  targetSdk = 35
-                  versionCode = 1
-                  versionName = "1.0"
-              }
-
-              // Подпись release-сборки: берётся из переменных окружения (их задаёт GitHub Actions).
-              // Если переменных нет, release собирается без подписи, а debug подписывается debug-ключом.
-              val keystorePath = System.getenv("KEYSTORE_PATH")
-              if (keystorePath != null) {
-                  signingConfigs {
-                      create("release") {
-                          storeFile = file(keystorePath)
-                          storePassword = System.getenv("KEYSTORE_PASSWORD")
-                          keyAlias = System.getenv("KEY_ALIAS")
-                          keyPassword = System.getenv("KEY_PASSWORD")
-                      }
-                  }
-              }
-
-              buildTypes {
-                  release {
-                      isMinifyEnabled = false
-                      if (keystorePath != null) {
-                          signingConfig = signingConfigs.getByName("release")
-                      }
-                  }
-              }
-
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          }
-          __CLEANM12_EOF__
-
-          mkdir -p "$(dirname "app/src/main/AndroidManifest.xml")"
-          cat > "app/src/main/AndroidManifest.xml" <<'__CLEANM12_EOF__'
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <application
-                  android:allowBackup="false"
-                  android:label="Clean M12"
-                  android:theme="@style/AppTheme"
-                  android:usesCleartextTraffic="false">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          __CLEANM12_EOF__
-
-          mkdir -p "$(dirname "app/src/main/res/values/strings.xml")"
-          cat > "app/src/main/res/values/strings.xml" <<'__CLEANM12_EOF__'
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources><string name="app_name">Clean M12</string></resources>
-          __CLEANM12_EOF__
-
-          mkdir -p "$(dirname "app/src/main/res/values/styles.xml")"
-          cat > "app/src/main/res/values/styles.xml" <<'__CLEANM12_EOF__'
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
-                  <item name="android:fontFamily">sans</item>
-                  <item name="android:colorAccent">#65D6A5</item>
-                  <item name="android:windowLightStatusBar">false</item>
-                  <item name="android:statusBarColor">#101713</item>
-                  <item name="android:navigationBarColor">#101713</item>
-                  <item name="android:windowBackground">#101713</item>
-              </style>
-          </resources>
-          __CLEANM12_EOF__
-
-          mkdir -p "$(dirname "app/src/main/res/drawable/panel.xml")"
-          cat > "app/src/main/res/drawable/panel.xml" <<'__CLEANM12_EOF__'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <solid android:color="#1B2721"/>
-              <corners android:radius="20dp"/>
-              <stroke android:width="1dp" android:color="#2D4036"/>
-          </shape>
-          __CLEANM12_EOF__
-
-          mkdir -p "$(dirname "app/src/main/res/drawable/button_primary.xml")"
-          cat > "app/src/main/res/drawable/button_primary.xml" <<'__CLEANM12_EOF__'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <solid android:color="#65D6A5"/>
-              <corners android:radius="16dp"/>
-          </shape>
-          __CLEANM12_EOF__
-
-          mkdir -p "$(dirname "app/src/main/res/drawable/button_secondary.xml")"
-          cat > "app/src/main/res/drawable/button_secondary.xml" <<'__CLEANM12_EOF__'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <solid android:color="#26352D"/>
-              <corners android:radius="16dp"/>
-              <stroke android:width="1dp" android:color="#3A5145"/>
-          </shape>
-          __CLEANM12_EOF__
-
-          mkdir -p "$(dirname "app/src/main/java/com/cleanm12/MainActivity.kt")"
-          cat > "app/src/main/java/com/cleanm12/MainActivity.kt" <<'__CLEANM12_EOF__'
-          package com.cleanm12
-
-          import android.app.Activity
-          import android.content.Intent
-          import android.net.Uri
-          import android.os.Bundle
-          import android.os.Environment
-          import android.os.StatFs
-          import android.provider.DocumentsContract
-          import android.view.Gravity
-          import android.view.View
-          import android.widget.Button
-          import android.widget.LinearLayout
-          import android.widget.ProgressBar
-          import android.widget.ScrollView
-          import android.widget.TextView
-          import android.widget.Toast
-          import android.graphics.Color
-          import android.graphics.Typeface
-          import android.graphics.drawable.GradientDrawable
-          import android.app.AlertDialog
-          import java.util.Locale
-          import kotlin.concurrent.thread
-
-          class MainActivity : Activity() {
-              private lateinit var root: LinearLayout
-              private lateinit var storageText: TextView
-              private lateinit var cacheText: TextView
-              private lateinit var resultText: TextView
-              private lateinit var scanButton: Button
-              private lateinit var cleanButton: Button
-              private var selectedTree: Uri? = null
-              private var candidateUris = mutableListOf<Uri>()
-              private var candidateBytes = 0L
-
-
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-                  buildUi()
-                  refreshStorage()
-                  refreshCache()
-              }
-
-              companion object { private const val REQUEST_FOLDER = 4102 }
-
-              private fun buildUi() {
-                  val scroll = ScrollView(this).apply { setBackgroundColor(Color.rgb(16, 23, 19)) }
-                  root = LinearLayout(this).apply {
-                      orientation = LinearLayout.VERTICAL
-                      setPadding(dp(20), dp(22), dp(20), dp(28))
-                  }
-                  scroll.addView(root)
-                  setContentView(scroll)
-
-                  text("CLEAN M12", 25, "#F0F7F2", true)
-                  text("Лёгкая очистка без рекламы и фоновых служб", 13, "#9DB3A5")
-                  spacer(22)
-
-                  val storageCard = card()
-                  storageCard.addView(label("ПАМЯТЬ УСТРОЙСТВА", 11, "#9DB3A5"))
-                  storageText = label("Получаем данные…", 19, "#F0F7F2", true)
-                  storageCard.addView(storageText)
-                  spacerIn(storageCard, 6)
-                  val note = label("Системные и чужие данные приложение не удаляет.", 12, "#9DB3A5")
-                  storageCard.addView(note)
-                  root.addView(storageCard)
-                  spacer(14)
-
-                  val cacheCard = card()
-                  cacheCard.addView(label("КЕШ CLEAN M12", 11, "#9DB3A5"))
-                  cacheText = label("Проверяем…", 18, "#F0F7F2", true)
-                  cacheCard.addView(cacheText)
-                  root.addView(cacheCard)
-                  spacer(18)
-
-                  scanButton = button("ПРОВЕРИТЬ ВЫБРАННУЮ ПАПКУ", true) {
-                      val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-                      startActivityForResult(intent, REQUEST_FOLDER)
-                  }
-                  root.addView(scanButton, matchWrap())
-                  spacer(10)
-
-                  cleanButton = button("ОЧИСТИТЬ КЕШ ПРИЛОЖЕНИЯ", false) {
-                      clearOwnCache()
-                  }
-                  root.addView(cleanButton, matchWrap())
-                  spacer(18)
-
-                  resultText = label(
-                      "Как пользоваться:\n1. Выбери папку, например Download.\n2. Clean M12 найдёт файлы-кандидаты на удаление.\n3. Проверь список и подтверди удаление.\n\nПриложение не удаляет файлы автоматически.",
-                      14, "#C5D4CA"
-                  )
-                  root.addView(resultText)
-                  spacer(14)
-                  text("Важно: Android не разрешает обычным приложениям очищать кеш других приложений. Для этого используй настройки Android → Приложения → нужное приложение → Память → Очистить кеш.", 12, "#84998C")
-              }
-
-              @Deprecated("Deprecated in Android, retained for compatibility with platform folder picker")
-              override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-                  super.onActivityResult(requestCode, resultCode, data)
-                  if (requestCode == REQUEST_FOLDER && resultCode == RESULT_OK) {
-                      val uri = data?.data ?: return
-                      try {
-                          contentResolver.takePersistableUriPermission(uri,
-                              Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                      } catch (_: Exception) { }
-                      selectedTree = uri
-                      scanSelectedFolder()
-                  }
-              }
-
-              private fun scanSelectedFolder() {
-                  val tree = selectedTree ?: return
-                  resultText.text = "Сканирование папки…"
-                  scanButton.isEnabled = false
-                  thread {
-                      val found = mutableListOf<Uri>()
-                      var bytes = 0L
-                      try {
-                          val children = DocumentsContract.buildChildDocumentsUriUsingTree(
-                              tree, DocumentsContract.getTreeDocumentId(tree)
-                          )
-                          contentResolver.query(
-                              children,
-                              arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                                  DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                                  DocumentsContract.Document.COLUMN_SIZE,
-                                  DocumentsContract.Document.COLUMN_MIME_TYPE),
-                              null, null, null
-                          )?.use { cursor ->
-                              val idCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-                              val nameCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                              val sizeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
-                              val mimeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
-                              while (cursor.moveToNext()) {
-                                  val name = cursor.getString(nameCol) ?: ""
-                                  val mime = cursor.getString(mimeCol) ?: ""
-                                  val size = if (sizeCol >= 0 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol) else 0L
-                                  val oldTemp = name.endsWith(".tmp", true) ||
-                                      name.endsWith(".temp", true) ||
-                                      name.endsWith(".log", true) ||
-                                      name.startsWith(".~") ||
-                                      name.equals("thumbs.db", true)
-                                  if (oldTemp && mime != DocumentsContract.Document.MIME_TYPE_DIR) {
-                                      val docId = cursor.getString(idCol)
-                                      found.add(DocumentsContract.buildDocumentUriUsingTree(tree, docId))
-                                      bytes += size.coerceAtLeast(0L)
-                                  }
-                              }
-                          }
-                      } catch (_: Exception) { }
-                      runOnUiThread {
-                          scanButton.isEnabled = true
-                          candidateUris = found
-                          candidateBytes = bytes
-                          resultText.text = if (found.isEmpty()) {
-                              "Подходящих временных файлов в корне выбранной папки не найдено.\n\nПроверяется только выбранная папка, без вложенных каталогов."
-                          } else {
-                              "Найдено файлов: ${found.size}\nОбщий размер: ${formatBytes(bytes)}\n\nЭто только кандидаты (.tmp, .temp, .log, .~, Thumbs.db). Перед удалением проверь, что они тебе не нужны."
-                          }
-                          if (found.isNotEmpty()) {
-                              AlertDialog.Builder(this)
-                                  .setTitle("Найдено: ${found.size} файлов")
-                                  .setMessage("Размер: ${formatBytes(bytes)}\n\nУдалить эти временные файлы? Удаление необратимо.")
-                                  .setNegativeButton("Отмена", null)
-                                  .setPositiveButton("Удалить") { _, _ -> deleteCandidates() }
-                                  .show()
-                          }
-                      }
-                  }
-              }
-
-              private fun deleteCandidates() {
-                  var deleted = 0
-                  var failed = 0
-                  candidateUris.forEach { uri ->
-                      try {
-                          if (DocumentsContract.deleteDocument(contentResolver, uri)) deleted++ else failed++
-                      } catch (_: Exception) { failed++ }
-                  }
-                  candidateUris.clear()
-                  resultText.text = "Готово. Удалено файлов: $deleted. Не удалось удалить: $failed."
-                  Toast.makeText(this, "Удалено: $deleted", Toast.LENGTH_SHORT).show()
-              }
-
-              private fun clearOwnCache() {
-                  val before = cacheSize(cacheDir)
-                  try {
-                      cacheDir.listFiles()?.forEach { it.deleteRecursively() }
-                  } catch (_: Exception) { }
-                  refreshCache()
-                  Toast.makeText(this, "Кеш Clean M12 очищен: ${formatBytes(before)}", Toast.LENGTH_LONG).show()
-              }
-
-              private fun refreshStorage() {
-                  try {
-                      val stat = StatFs(Environment.getDataDirectory().path)
-                      val total = stat.totalBytes
-                      val free = stat.availableBytes
-                      val used = total - free
-                      storageText.text = "${formatBytes(free)} свободно из ${formatBytes(total)}\nЗанято: ${formatBytes(used)}"
-                  } catch (_: Exception) {
-                      storageText.text = "Не удалось получить данные о памяти"
-                  }
-              }
-
-              private fun refreshCache() {
-                  cacheText.text = "${formatBytes(cacheSize(cacheDir))} можно освободить"
-              }
-
-              private fun cacheSize(file: java.io.File): Long =
-                  if (!file.exists()) 0L else if (file.isFile) file.length()
-                  else file.listFiles()?.sumOf { cacheSize(it) } ?: 0L
-
-              private fun formatBytes(bytes: Long): String {
-                  if (bytes < 1024) return "$bytes Б"
-                  val kb = bytes / 1024.0
-                  if (kb < 1024) return String.format(Locale.getDefault(), "%.1f КБ", kb)
-                  val mb = kb / 1024
-                  if (mb < 1024) return String.format(Locale.getDefault(), "%.1f МБ", mb)
-                  return String.format(Locale.getDefault(), "%.2f ГБ", mb / 1024)
-              }
-
-              private fun text(value: String, size: Int, color: String, bold: Boolean = false) {
-                  root.addView(label(value, size, color, bold))
-              }
-
-              private fun label(value: String, size: Int, color: String, bold: Boolean = false) =
-                  TextView(this).apply {
-                      text = value
-                      textSize = size.toFloat()
-                      setTextColor(Color.parseColor(color))
-                      if (bold) typeface = Typeface.DEFAULT_BOLD
-                      setPadding(0, dp(4), 0, dp(4))
-                  }
-
-              private fun card() = LinearLayout(this).apply {
-                  orientation = LinearLayout.VERTICAL
-                  setPadding(dp(17), dp(14), dp(17), dp(14))
-                  background = getDrawable(R.drawable.panel)
-              }
-
-              private fun spacer(height: Int) { root.addView(View(this), LinearLayout.LayoutParams(1, dp(height))) }
-              private fun spacerIn(parent: LinearLayout, height: Int) { parent.addView(View(this), LinearLayout.LayoutParams(1, dp(height))) }
-              private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-              private fun matchWrap() = LinearLayout.LayoutParams(-1, dp(54))
-
-              private fun button(title: String, primary: Boolean, action: () -> Unit) =
-                  Button(this).apply {
-                      text = title
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CleanM12-apk
+          path: CleanM12/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
